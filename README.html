@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda de Assembleias - Corrigido</title>
+  <style>
+   /* Tema Claro com Azul-marinho */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e7ec 100%);
+  margin: 0;
+  padding: 20px;
+  color: #222;
+  min-height: 100vh;
+}
+.container {
+  max-width: 1200px;
+  margin: 20px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 50, 0.15);
+}
+h1 {
+  text-align: center;
+  color: #003366;
+  margin-bottom: 20px;
+  font-weight: 600;
+  border-bottom: 2px solid #003366;
+  padding-bottom: 15px;
+}
+
+/* Controles de topo */
+.top-controls {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-bottom: 15px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#filterCondo {
+  flex: 1;
+  padding: 12px;
+  font-size: 15px;
+  background: #ffffff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  color: #222;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* Formulário */
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+  background: #f8faff;
+  padding: 25px;
+  border-radius: 10px;
+  border: 1px solid #e0e8f5;
+}
+form input, form select {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #d0d9e7;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #222;
+  transition: all 0.3s;
+}
+form input:focus, form select:focus {
+  border-color: #003366;
+  box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+  outline: none;
+}
+.btn-group {
+  grid-column: span 2;
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+.btn {
+  flex: 1;
+  padding: 12px;
+  background: #003366;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.btn:hover {
+  background: #002244;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+}
+.btn:active {
+  transform: translateY(0);
+}
+.btn.cancel {
+  background: #f0f4ff;
+  color: #003366;
+  border: 1px solid #d0d9e7;
+}
+.btn.cancel:hover {
+  background: #e0e8f5;
+}
+.btn.secondary {
+  background: #4a86e8;
+}
+.btn.secondary:hover {
+  background: #3a76d8;
+}
+
+/* Tabela de Agendamentos */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #222;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+th, td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #eaeef5;
+  text-align: left;
+}
+th {
+  background: #003366;
+  color: #fff;
+  font-weight: 600;
+}
+tr:hover {
+  background: #f8faff;
+}
+.highlight {
+  background: #e6f0fa !important;
+}
+.no-data td {
+  color: #888;
+  text-align: center;
+  font-style: italic;
+}
+.action-btn {
+  margin-right: 5px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+.action-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+.edit-btn {
+  background: #ffc107;
+  color: #000;
+}
+.delete-btn {
+  background: #dc3545;
+  color: #fff;
+}
+
+/* Botão Exportar PDF */
+#exportBtn {
+  display: block;
+  margin: 15px 0;
+  padding: 10px 20px;
+  background: #003366;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 180px;
+  transition: all 0.3s;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+#exportBtn:hover {
+  background: #002244;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+}
+
+/* Calendário */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 40px;
+  background: linear-gradient(to right, #003366, #004c99);
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: white;
+}
+.calendar-header h2 {
+  margin: 0;
+  color: white;
+  font-weight: 500;
+}
+.calendar-header button {
+  padding: 10px 18px;
+  border: none;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+.calendar-header button:hover {
+  background: rgba(255,255,255,0.3);
+}
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7,1fr);
+  margin-top: 20px;
+  gap: 5px;
+}
+.weekday {
+  text-align: center;
+  font-weight: bold;
+  padding: 12px 0;
+  background: #e6f0fa;
+  border-radius: 4px;
+  color: #003366;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7,1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+.day {
+  background: #fff;
+  border: 1px solid #e0e8f5;
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 120px;
+  position: relative;
+  cursor: pointer;
+  color: #222;
+  transition: all 0.3s;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+.day:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+.day.today {
+  border: 2px solid #003366;
+  background: #f0f7ff;
+}
+.day-number {
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #003366;
+  font-size: 18px;
+}
+.event {
+  background: #003366;
+  color: #fff;
+  font-size: 12px;
+  padding: 6px 8px;
+  margin-top: 8px;
+  border-radius: 5px;
+  display: block;
+  word-break: break-word;
+  line-height: 1.4;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.condominio-name {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 2px;
+}
+.responsavel-name {
+  font-size: 11px;
+  display: block;
+}
+.holiday-label {
+  font-size: 11px;
+  color: #c00;
+  display: block;
+  margin-top: 3px;
+  font-style: italic;
+  background: #fff0f0;
+  padding: 3px 5px;
+  border-radius: 3px;
+}
+.day.blank {
+  background: #f8faff;
+  border: 1px dashed #d0d9e7;
+}
+
+/* Impressão: exibe apenas tabela */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-container, .print-container * {
+    visibility: visible;
+  }
+  .print-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+  /* Esconder a coluna de ações */
+  .print-container table th:last-child,
+  .print-container table td:last-child {
+    display: none;
+  }
+  /* Ajustes de layout para impressão */
+  .print-container h2 {
+    text-align: center;
+    margin: 0;
+  }
+  .print-date {
+    text-align: right;
+    margin-bottom: 10px;
+  }
+  .print-container table {
+    width: 100%;
+    font-size: 14px;
+  }
+}
+
+/* ===== Pautas Dinâmicas ===== */
+#pautasContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  grid-column: span 2;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid #d0d9e7;
+  border-radius: 8px;
+  background: white;
+}
+.pauta-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 5px;
+  padding: 8px;
+  background: #f8faff;
+  border-radius: 6px;
+}
+.pauta-item label {
+  min-width: 80px;
+  font-weight: bold;
+  color: #003366;
+}
+.pauta-input {
+  flex: 1;
+  padding: 10px;
+  font-size: 14px;
+  border: 1px solid #d0d9e7;
+  border-radius: 6px;
+  background: white;
+}
+.pauta-actions {
+  display: flex;
+  gap: 8px;
+}
+.pauta-action-btn {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+.pauta-action-btn:hover {
+  transform: translateY(-1px);
+}
+.edit-pauta-btn {
+  background: #ffc107;
+  color: #000;
+}
+.delete-pauta-btn {
+  background: #dc3545;
+  color: #fff;
+}
+
+/* ===== Mensagens ===== */
+.message {
+  padding: 12px 15px;
+  margin: 15px 0;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.success {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+.error {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+/* Rodapé das pautas na tabela */
+.pautas-footer {
+  background-color: #f9f9f9;
+  padding: 12px 15px;
+  border-top: 1px solid #eaeef5;
+}
+.pautas-footer h4 {
+  margin: 5px 0;
+  color: #003366;
+  font-size: 15px;
+}
+.pautas-footer ol {
+  margin: 5px 0 5px 20px;
+  padding: 0;
+}
+.pautas-footer li {
+  margin-bottom: 5px;
+  color: #444;
+}
+
+/* Título da seção */
+.section-title {
+  color: #003366;
+  border-left: 5px solid #003366;
+  padding-left: 15px;
+  margin: 25px 0 15px 0;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 10px;
+  }
+
+  .container {
+    padding: 15px;
+  }
+
+  h1, h2 {
+    font-size: 20px;
+    text-align: center;
+  }
+
+  .top-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+    padding: 15px;
+  }
+
+  .btn-group {
+    grid-column: span 1;
+    flex-direction: column;
+  }
+
+  .btn, .btn.cancel {
+    width: 100%;
+  }
+
+  table {
+    font-size: 12px;
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  th, td {
+    padding: 10px;
+  }
+
+  .calendar-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .calendar {
+    gap: 5px;
+  }
+
+  .day {
+    min-height: 100px;
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .event {
+    font-size: 11px;
+  }
+  
+  #pautasContainer {
+    grid-column: span 1;
+  }
+  
+  .pauta-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .pauta-item label {
+    min-width: auto;
+  }
+  
+  .pauta-input {
+    width: 100%;
+  }
+  
+  .pautas-footer {
+    padding: 8px;
+  }
+}
+
+/* Estilo para o indicador de mês atual na tabela */
+.current-month-indicator {
+  background: #f0f7ff;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  font-weight: 600;
+  color: #003366;
+  border-left: 4px solid #003366;
+}
+
+/* Feedback de correção */
+.feedback-banner {
+  background: radial-gradient(circle, #FFF8DC, #FFD700, #B8860B);
+  color: black;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  text-align: center;
+  font-weight: 500;
+  animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Indicador de eventos */
+.event-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #dc3545;
+  margin-left: 5px;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="feedback-banner">
+      Departamento Jurídico: Original Gestão de Condomínios
+    </div>
+    
+    <h1>Agendamento de Assembleias</h1>
+    
+    <div id="messageContainer"></div>
+
+    <div class="top-controls">
+      <input type="text" id="filterCondo" placeholder="Filtrar condomínio...">
+    </div>
+
+    <form id="agendaForm">
+      <select id="condominio" required></select>
+      <input type="date" id="data" required>
+      <input type="time" id="hora" required>
+      <input type="text" id="evento" placeholder="Título do Evento" required>
+      <select id="local" required>
+        <option value="">Formato da Assembleia</option>
+        <option>Presencial</option>
+        <option>Virtual</option>
+        <option>Híbrida</option>
+      </select>
+      <select id="tipo" required>
+        <option value="">Tipo de Assembleia</option>
+        <option>Ordinária</option>
+        <option>Extraordinária</option>
+        <option>Instalação</option>
+      </select>
+      <input type="text" id="responsavel" placeholder="Responsável" required>
+       
+      <!-- Pautas Dinâmicas -->
+      <div id="pautasContainer">
+        <!-- Pautas serão adicionadas aqui dinamicamente -->
+      </div>
+      <button type="button" id="addPautaBtn" class="btn secondary">+ Adicionar Pauta</button>
+
+      <div class="btn-group">
+        <button type="submit" class="btn">Salvar</button>
+        <button type="button" class="btn cancel" onclick="cancelEdit()">Cancelar</button>
+      </div>
+    </form>
+
+    <div class="current-month-indicator" id="monthIndicator"></div>
+    
+    <h2 class="section-title">Agendamentos do Mês</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Condomínio</th>
+          <th>Data</th>
+          <th>Hora</th>
+          <th>Evento</th>
+          <th>Formato</th>
+          <th>Tipo</th>
+          <th>Responsável</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="agendaBody"></tbody>
+    </table>
+    <button id="exportBtn" onclick="exportPDF()">Exportar PDF</button>
+
+    <h2 class="section-title">Calendário</h2>
+    <div class="calendar-header">
+      <button onclick="changeMonth(-1)">&larr; Mês Anterior</button>
+      <h2 id="calendarTitle"></h2>
+      <button onclick="changeMonth(1)">Próximo Mês &rarr;</button>
+    </div>
+    <div class="weekdays">
+      <div class="weekday">Segunda</div>
+      <div class="weekday">Terça</div>
+      <div class="weekday">Quarta</div>
+      <div class="weekday">Quinta</div>
+      <div class="weekday">Sexta</div>
+      <div class="weekday">Sábado</div>
+      <div class="weekday">Domingo</div>
+    </div>
+    <div class="calendar" id="calendar"></div>
+  </div>
+
+  <script>
+    // Lista completa com acentos
+    const condominios = [
+      "ASSOCIAÇÃO DE MORADORES RESIDENCIAL HORTO FLORESTAL",
+      "ASSOCIAÇÃO DOS TITULARES DE DIREITOS R. L. I. L. JARDIM VILA INGLESA",
+      "BELLA FIORI RESIDENCIAL","COND. PROFESSORA DENISE",
+      "CONDOMÍNIO DO EDIFÍCIO RESIDENCIAL BEATRIZ","CONDOMÍNIO EDIFÍCIO LE BARON",
+      "CONDOMÍNIO EDIFÍCIO ABÍLIO ALVARENGA DA SILVA","CONDOMÍNIO EDIFÍCIO ALPHA BETA E GAMA",
+      "CONDOMÍNIO EDIFÍCIO ATENAS","CONDOMÍNIO EDIFÍCIO JARDIM DAS VIOLETAS",
+      "CONDOMÍNIO EDIFÍCIO MARIANA","CONDOMÍNIO PARQUE SINFONIA","CONDOMÍNIO RENASCENÇA",
+      "CONDOMÍNIO RESERVA DO LAGO","CONDOMÍNIO RESIDENCIAL SPAZIO SARTORI",
+      "CONDOMÍNIO RESIDENCIAL ALPHA PARQUE","CONDOMÍNIO RESIDENCIAL ANA CRISTINA",
+      "CONDOMÍNIO RESIDENCIAL BELA VISTA","CONDOMÍNIO RESIDENCIAL ESPANHA",
+      "CONDOMÍNIO RESIDENCIAL FÓRUM NOVO","CONDOMÍNIO RESIDENCIAL MAJESTIC",
+      "CONDOMÍNIO RESIDENCIAL MANCHESTER","CONDOMÍNIO RESIDENCIAL SUN PLACE",
+      "CONDOMÍNIO RESIDENCIAL VOLPI","CONDOMÍNIO SÍTIO DAS HORTÊNSIAS",
+      "CONDOMÍNIO VILÁGIO VILLE","CONDOMÍNIO VILLA D'ÁQUA",
+      "CONJ. RESIDENCIAL EDIFÍCIO TURQUESA","CONJ. RES. EDIFÍCIO DIAMANTE",
+      "CONJ. RES. EDIFÍCIO ESMERALDA","CONJUNTO HABITACIONAL DOUTOR ELISEU RODRIGUES VIEIRA",
+      "CONJUNTO RESIDENCIAL ANTENOR BADDINI","EDIFÍCIO ESTRELA DALVA",
+      "EDIFÍCIO MARIA FERNANDA","EDIFÍCIO MONA","EDIFÍCIO MORADA MANCHESTER",
+      "EDIFÍCIO PRIMAVERA","EDIFÍCIO SÃO GUILHERME","EDIFÍCIO VICTÓRIA I E VICTÓRIA II",
+      "GRAND TERRACE TRUJILLO","ILHA DE MÁLAGA","NATURAL PARK RESIDENCIAL",
+      "OLGA VERT RESIDENCIAL CLUBE","RESIDENCIAL BELLA EUROPA","RESIDENCIAL BUTIÁ",
+      "RESIDENCIAL CAMPO BELLO","RESIDENCIAL CAMPOS DO CONDE","RESIDENCIAL CATARINA XVIII",
+      "RESIDENCIAL COMENDADOR RODOVALHO","RESIDENCIAL DALÍAS","RESIDENCIAL ESPERANZA",
+      "RESIDENCIAL FLAMBOYANT","RESIDENCIAL FLECHEIRAS","RESIDENCIAL HORTO FLAMBOYANT",
+      "RESIDENCIAL JARDIM DO ÉDEN","RESIDENCIAL MARIA EDUARDA","RESIDENCIAL OLYMPIA",
+      "RESIDENCIAL PRAÇA VERDE","RESIDENCIAL SÃO LOURENÇO","RESIDENCIAL TIÊ",
+      "RESIDENCIAL TOLEDO","RESIDENCIAL VALE VERDE WANEL VILLE","RESIDENCIAL VIENA",
+      "RESIDENCIAL VILA HAYMAN","ÚNICO CONDOMÍNIO CLUBE","VILA ARVOREDO",
+      "VILLA VIC VOTORANTIM CONDOMÍNIO SALERNO"
+    ];
+
+    const condominioSelect = document.getElementById('condominio');
+    const filterCondo = document.getElementById('filterCondo');
+    const pautasContainer = document.getElementById('pautasContainer');
+    const addPautaBtn = document.getElementById('addPautaBtn');
+    const messageContainer = document.getElementById('messageContainer');
+    const monthIndicator = document.getElementById('monthIndicator');
+    
+    // Recuperar agenda do localStorage ou iniciar vazia
+    let agenda = JSON.parse(localStorage.getItem('agenda')) || [];
+    let editIndex = null;
+    let pautaCount = 1;
+    let editingPautaIndex = -1; // -1 indica que não está editando uma pauta específica
+    let currentMonth = new Date().getMonth(); // Mês atual do calendário
+    let currentYear = new Date().getFullYear(); // Ano atual do calendário
+
+    // Feriados com nome e tipo (atualizado)
+    const holidays = [
+      { date:'2025-01-01', name:'Confraternização Universal', type:'Federal' },
+      { date:'2025-01-31', name:'Véspera de Ano Novo', type:'Facultativo' },
+      { date:'2025-02-17', name:'Carnaval', type:'Facultativo' },
+      { date:'2025-02-18', name:'Carnaval', type:'Facultativo' },
+      { date:'2025-04-18', name:'Sexta-feira Santa', type:'Federal' },
+      { date:'2025-04-21', name:'Tiradentes', type:'Federal' },
+      { date:'2025-05-01', name:'Dia do Trabalhador', type:'Federal' },
+      { date:'2025-06-19', name:'Corpus Christi', type:'Municipal' },
+      { date:'2025-07-09', name:'Revolução Constitucionalista', type:'Estadual (SP)' },
+      { date:'2025-08-15', name:'Assunção de Nossa Senhora', type:'Municipal (Sorocaba)' },
+      { date:'2025-09-07', name:'Independência do Brasil', type:'Federal' },
+      { date:'2025-10-12', name:'Nossa Senhora Aparecida', type:'Federal' },
+      { date:'2025-11-02', name:'Finados', type:'Federal' },
+      { date:'2025-11-15', name:'Proclamação da República', type:'Federal' },
+      { date:'2025-12-24', name:'Véspera de Natal', type:'Facultativo' },
+      { date:'2025-12-25', name:'Natal', type:'Federal' },
+      { date:'2025-12-31', name:'Véspera de Ano Novo', type:'Facultativo' }
+    ];
+
+    // Funções auxiliares
+    function showMessage(text, type) {
+      messageContainer.innerHTML = `<div class="message ${type}">${text}</div>`;
+      setTimeout(() => {
+        messageContainer.innerHTML = '';
+      }, 3000);
+    }
+
+    function formatDateBR(iso) { 
+      const [y, m, d] = iso.split('-'); 
+      return `${d}/${m}/${y}`; 
+    }
+    
+    function formatMonthYear(month, year) {
+      const months = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", 
+                     "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+      return `${months[month]} de ${year}`;
+    }
+
+    // Popular condomínios no select
+    function populateCondos() {
+      condominioSelect.innerHTML = '<option value="">Selecione o condomínio</option>';
+      condominios.forEach(name => {
+        const opt = document.createElement('option'); 
+        opt.text = name; 
+        opt.value = name;
+        condominioSelect.appendChild(opt);
+      });
+    }
+
+    // Filtro de condomínios
+    filterCondo.addEventListener('input', () => {
+      const term = filterCondo.value.toLowerCase();
+      Array.from(condominioSelect.options).forEach(opt => {
+        opt.style.display = (!opt.value || opt.text.toLowerCase().includes(term)) ? 'block' : 'none';
+      });
+    });
+
+    // Renderizar agenda na tabela com rodapé para pautas
+    function renderAgenda() {
+      const body = document.getElementById('agendaBody'); 
+      body.innerHTML = '';
+      
+      // Filtrar eventos do mês/ano atual do calendário
+      const filteredAgenda = agenda.filter(item => {
+        const eventDate = new Date(item.data);
+        return eventDate.getMonth() === currentMonth && 
+               eventDate.getFullYear() === currentYear;
+      });
+      
+      // Atualizar indicador de mês
+      monthIndicator.textContent = `Exibindo agendamentos para ${formatMonthYear(currentMonth, currentYear)}`;
+      
+      if(!filteredAgenda.length) { 
+        body.innerHTML = '<tr class="no-data"><td colspan="8">Nenhuma assembleia agendada para este mês.</td></tr>'; 
+        return; 
+      }
+      
+      // Ordenar agenda por data e hora
+      filteredAgenda.sort((a, b) => new Date(a.data + 'T' + a.hora) - new Date(b.data + 'T' + b.hora));
+      
+      filteredAgenda.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        
+        // Destacar o próximo evento
+        if(new Date(item.data + 'T' + item.hora) > new Date() && i === 0) {
+          tr.classList.add('highlight');
+        }
+        
+        tr.innerHTML = `
+          <td>${item.condominio}</td>
+          <td>${formatDateBR(item.data)}</td>
+          <td>${item.hora}</td>
+          <td><strong>${item.evento}</strong></td>
+          <td>${item.local}</td>
+          <td>${item.tipo}</td>
+          <td>${item.responsavel}</td>
+          <td>
+            <button class="action-btn edit-btn" onclick="startEdit(${agenda.indexOf(item)})">Editar</button>
+            <button class="action-btn delete-btn" onclick="confirmDelete(${agenda.indexOf(item)})">Excluir</button>
+          </td>
+        `;
+        body.appendChild(tr);
+        
+        // Rodapé com pautas (se existirem)
+        if (item.pautas && item.pautas.length) {
+          const footerTr = document.createElement('tr');
+          footerTr.classList.add('pautas-footer-row');
+          footerTr.innerHTML = `
+            <td colspan="8">
+              <div class="pautas-footer">
+                <h4>Pautas:</h4>
+                <ol>
+                  ${item.pautas.map(p => `<li>${p}</li>`).join('')}
+                </ol>
+              </div>
+            </td>
+          `;
+          body.appendChild(footerTr);
+        }
+      });
+    }
+
+    // Adicionar campo de pauta
+    function addPautaField(value = '', index = -1) {
+      if (pautaCount >= 10) {
+        showMessage('Máximo de 10 pautas permitido', 'error');
+        return;
+      }
+      
+      const pautaItem = document.createElement('div');
+      pautaItem.className = 'pauta-item';
+      
+      const pautaId = index !== -1 ? index + 1 : pautaCount;
+      
+      pautaItem.innerHTML = `
+        <label>Pauta ${pautaId}:</label>
+        <input type="text" class="pauta-input" value="${value}" placeholder="Assunto da pauta" ${editingPautaIndex === -1 ? 'required' : ''}>
+        <div class="pauta-actions">
+          <button type="button" class="pauta-action-btn edit-pauta-btn" onclick="editPauta(this)">Editar</button>
+          <button type="button" class="pauta-action-btn delete-pauta-btn" onclick="removePauta(this)">Excluir</button>
+        </div>
+      `;
+      
+      pautasContainer.appendChild(pautaItem);
+      
+      if (index === -1) {
+        pautaCount++;
+      }
+    }
+
+    // Editar pauta específica
+    function editPauta(button) {
+      const pautaItem = button.closest('.pauta-item');
+      const input = pautaItem.querySelector('.pauta-input');
+      input.focus();
+    }
+
+    // Remover pauta específica
+    function removePauta(button) {
+      const pautaItem = button.closest('.pauta-item');
+      if (pautasContainer.querySelectorAll('.pauta-item').length > 1) {
+        pautasContainer.removeChild(pautaItem);
+        // Atualizar numeração das pautas
+        updatePautaNumbers();
+      } else {
+        showMessage('É necessário pelo menos uma pauta', 'error');
+      }
+    }
+
+    // Atualizar numeração das pautas
+    function updatePautaNumbers() {
+      const pautaItems = pautasContainer.querySelectorAll('.pauta-item');
+      pautaItems.forEach((item, index) => {
+        const label = item.querySelector('label');
+        label.textContent = `Pauta ${index + 1}:`;
+      });
+    }
+
+    // Resetar campos de pauta
+    function resetPautas() {
+      pautasContainer.innerHTML = '';
+      pautaCount = 1;
+      addPautaField(); // Adiciona primeira pauta
+      editingPautaIndex = -1;
+    }
+
+    // Salvar/Atualizar evento
+    document.getElementById('agendaForm').addEventListener('submit', e => {
+      e.preventDefault();
+      
+      // Coletar pautas
+      const pautaInputs = document.querySelectorAll('.pauta-input');
+      const pautas = Array.from(pautaInputs).map(input => input.value.trim()).filter(p => p);
+      
+      // Validar pelo menos uma pauta
+      if (pautas.length === 0) {
+        showMessage('Adicione pelo menos uma pauta', 'error');
+        return;
+      }
+      
+      // Criar objeto do evento
+      const dataObj = {
+        condominio: condominioSelect.value,
+        data: document.getElementById('data').value,
+        hora: document.getElementById('hora').value,
+        evento: document.getElementById('evento').value,
+        local: document.getElementById('local').value,
+        tipo: document.getElementById('tipo').value,
+        responsavel: document.getElementById('responsavel').value,
+        pautas: pautas
+      };
+      
+      // Salvar ou atualizar
+      if (editIndex === null) {
+        agenda.push(dataObj);
+        showMessage('Assembleia agendada com sucesso!', 'success');
+      } else {
+        agenda[editIndex] = dataObj;
+        showMessage('Assembleia atualizada com sucesso!', 'success');
+        editIndex = null;
+      }
+      
+      // Atualizar storage e renderização
+      localStorage.setItem('agenda', JSON.stringify(agenda));
+      renderAgenda();
+      renderCalendar();
+      resetForm();
+    });
+
+    // Exportar para PDF
+    function exportPDF() {
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Relatório de Assembleias</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              .print-header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #003366; padding-bottom: 10px; }
+              .print-header h1 { margin: 0; color: #003366; }
+              .print-date { text-align: right; margin: 10px 0; color: #666; font-size: 14px; }
+              table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+              th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+              th { background-color: #003366; color: white; font-weight: bold; }
+              tr:nth-child(even) { background-color: #f9f9f9; }
+              .pautas-footer { background-color: #f5f5f5; padding: 8px 15px; border-top: 1px solid #ddd; }
+              .pautas-footer h4 { margin: 5px 0; color: #003366; font-size: 13px; }
+              .pautas-footer ol { margin: 5px 0 5px 20px; padding: 0; }
+              .pautas-footer li { margin-bottom: 5px; font-size: 12px; }
+              .highlight td { background-color: #e6f0fa !important; }
+              .month-indicator { background: #f0f7ff; padding: 10px; margin-bottom: 15px; font-weight: bold; color: #003366; }
+            </style>
+          </head>
+          <body>
+            <div class="print-header">
+              <h1>Relatório de Assembleias Agendadas</h1>
+              <div class="print-date">Emitido em: ${new Date().toLocaleDateString('pt-BR')}</div>
+            </div>
+            <div class="month-indicator">Agendamentos para ${monthIndicator.textContent}</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Condomínio</th>
+                  <th>Data</th>
+                  <th>Hora</th>
+                  <th>Evento</th>
+                  <th>Formato</th>
+                  <th>Tipo</th>
+                  <th>Responsável</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${getTableBodyForPrint()}
+              </tbody>
+            </table>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.print();
+    }
+
+    // Obter dados para impressão
+    function getTableBodyForPrint() {
+      let html = '';
+      
+      // Filtrar eventos do mês/ano atual do calendário
+      const filteredAgenda = agenda.filter(item => {
+        const eventDate = new Date(item.data);
+        return eventDate.getMonth() === currentMonth && 
+               eventDate.getFullYear() === currentYear;
+      });
+      
+      // Ordenar por data e hora
+      filteredAgenda.sort((a, b) => new Date(a.data + 'T' + a.hora) - new Date(b.data + 'T' + b.hora));
+      
+      filteredAgenda.forEach(item => {
+        const isHighlight = new Date(item.data + 'T' + item.hora) > new Date();
+        
+        // Linha principal
+        html += `
+          <tr ${isHighlight ? 'class="highlight"' : ''}>
+            <td>${item.condominio}</td>
+            <td>${formatDateBR(item.data)}</td>
+            <td>${item.hora}</td>
+            <td><strong>${item.evento}</strong></td>
+            <td>${item.local}</td>
+            <td>${item.tipo}</td>
+            <td>${item.responsavel}</td>
+          </tr>
+        `;
+        
+        // Linha de pautas (se existirem)
+        if (item.pautas && item.pautas.length) {
+          html += `
+            <tr>
+              <td colspan="7">
+                <div class="pautas-footer">
+                  <h4>Pautas:</h4>
+                  <ol>
+                    ${item.pautas.map(p => `<li>${p}</li>`).join('')}
+                  </ol>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+      });
+      
+      return html;
+    }
+
+    // Iniciar edição
+    function startEdit(i) {
+      const item = agenda[i];
+      editIndex = i;
+      
+      // Preencher formulário
+      condominioSelect.value = item.condominio;
+      document.getElementById('data').value = item.data;
+      document.getElementById('hora').value = item.hora;
+      document.getElementById('evento').value = item.evento;
+      document.getElementById('local').value = item.local;
+      document.getElementById('tipo').value = item.tipo;
+      document.getElementById('responsavel').value = item.responsavel;
+      
+      // Preencher pautas
+      resetPautas();
+      if (item.pautas && item.pautas.length) {
+        item.pautas.forEach((pauta, index) => {
+          addPautaField(pauta, index);
+        });
+      }
+      
+      document.querySelector('button[type="submit"]').textContent = 'Atualizar';
+      showMessage('Editando assembleia. Modifique os campos necessários.', 'success');
+      
+      // Scroll para o formulário
+      document.getElementById('agendaForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Cancelar edição
+    function cancelEdit() {
+      editIndex = null;
+      resetForm();
+      showMessage('Edição cancelada', 'success');
+    }
+
+    // Confirmar exclusão
+    function confirmDelete(i) {
+      if(confirm('Deseja excluir este agendamento?')) {
+        deleteEvent(i);
+      }
+    }
+
+    // Excluir evento
+    function deleteEvent(i) {
+      agenda.splice(i, 1);
+      localStorage.setItem('agenda', JSON.stringify(agenda));
+      renderAgenda();
+      renderCalendar();
+      showMessage('Assembleia excluída com sucesso!', 'success');
+    }
+
+    // Resetar formulário
+    function resetForm() {
+      document.getElementById('agendaForm').reset();
+      document.querySelector('button[type="submit"]').textContent = 'Salvar';
+      resetPautas();
+    }
+
+    // ===== CALENDÁRIO =====
+    const calendarEl = document.getElementById('calendar');
+    const calendarTitle = document.getElementById('calendarTitle');
+    
+    // Mudar mês
+    function changeMonth(offset) {
+      currentMonth += offset;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      renderCalendar();
+      renderAgenda(); // Atualizar tabela para o novo mês
+    }
+    
+    // Renderizar calendário
+    function renderCalendar() {
+      calendarEl.innerHTML = '';
+      calendarTitle.textContent = new Date(currentYear, currentMonth).toLocaleString('pt-BR', {
+        month: 'long',
+        year: 'numeric'
+      }).toUpperCase();
+      
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const blanks = (firstDay + 6) % 7; // Ajuste para começar na segunda-feira
+      
+      // Adicionar dias em branco no início do mês
+      for (let i = 0; i < blanks; i++) {
+        const blankDay = document.createElement('div');
+        blankDay.className = 'day blank';
+        calendarEl.appendChild(blankDay);
+      }
+      
+      const days = new Date(currentYear, currentMonth + 1, 0).getDate();
+      
+      for (let d = 1; d <= days; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'day';
+        const dd = String(d).padStart(2, '0');
+        const mm = String(currentMonth + 1).padStart(2, '0');
+        const dateStr = `${currentYear}-${mm}-${dd}`;
+        
+        cell.innerHTML = `<div class="day-number">${d}</div>`;
+        
+        // Destacar dia atual
+        const today = new Date();
+        if (today.getFullYear() === currentYear && 
+            today.getMonth() === currentMonth && 
+            today.getDate() === d) {
+          cell.classList.add('today');
+        }
+        
+        // Feriados
+        const holiday = holidays.find(h => h.date === dateStr);
+        if (holiday) {
+          const hl = document.createElement('span');
+          hl.className = 'holiday-label';
+          hl.textContent = `${holiday.name}`;
+          cell.appendChild(hl);
+        }
+        
+        // Eventos - filtrar eventos deste mês no calendário
+        const eventsThisMonth = agenda.filter(evt => {
+          const eventDate = new Date(evt.data);
+          return eventDate.getMonth() === currentMonth && 
+                 eventDate.getFullYear() === currentYear;
+        });
+        
+        const eventsOfDay = eventsThisMonth.filter(evt => evt.data === dateStr);
+        if (eventsOfDay.length) {
+          // Exibir o primeiro evento
+          const mainEvent = eventsOfDay[0];
+          const eventEl = document.createElement('div');
+          eventEl.className = 'event';
+          eventEl.innerHTML = `
+            <span class="condominio-name">${mainEvent.condominio}</span>
+            <span class="responsavel-name">${mainEvent.responsavel}</span>
+          `;
+          cell.appendChild(eventEl);
+          
+          // Se houver mais eventos, mostrar contador
+          if (eventsOfDay.length > 1) {
+            const moreEvents = document.createElement('div');
+            moreEvents.className = 'event';
+            moreEvents.style.background = '#4a86e8';
+            moreEvents.textContent = `+${eventsOfDay.length - 1} evento(s)`;
+            cell.appendChild(moreEvents);
+          }
+        }
+        
+        // Clique no dia
+        cell.onclick = () => {
+          const events = eventsThisMonth.filter(evt => evt.data === dateStr);
+          if (events.length) {
+            let msg = `Assembleias em ${formatDateBR(dateStr)}:\n\n`;
+            events.forEach(e => {
+              msg += `- ${e.condominio}\n  Responsável: ${e.responsavel}\n  Evento: ${e.evento}\n  Horário: ${e.hora}\n`;
+              if (e.pautas && e.pautas.length) {
+                msg += `  Pautas:\n`;
+                e.pautas.forEach((p, idx) => {
+                  msg += `    ${idx+1}. ${p}\n`;
+                });
+              }
+              msg += "\n";
+            });
+            
+            if (confirm(msg + '\nDeseja imprimir esta lista?')) {
+              const w = window.open();
+              w.document.write(`<pre>${msg}</pre>`);
+              w.print();
+            }
+          }
+        };
+        
+        calendarEl.appendChild(cell);
+      }
+      
+      // Adicionar dias em branco no final do mês para completar o grid
+      const lastDay = new Date(currentYear, currentMonth + 1, 0).getDay();
+      const remainingBlanks = (6 - lastDay) % 7;
+      
+      for (let i = 0; i < remainingBlanks; i++) {
+        const blankDay = document.createElement('div');
+        blankDay.className = 'day blank';
+        calendarEl.appendChild(blankDay);
+      }
+    }
+
+    // ===== INICIALIZAÇÃO =====
+    document.addEventListener('DOMContentLoaded', () => {
+      populateCondos();
+      renderCalendar();
+      renderAgenda();
+      resetPautas();
+      
+      // Configurar botão de adicionar pauta
+      addPautaBtn.onclick = () => addPautaField();
+      
+      // Solicitar permissão para notificações
+      if ('Notification' in window) {
+        Notification.requestPermission();
+      }
+      
+      // Setar data mínima para hoje
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('data').min = today;
+    });
+  </script>
+</body>
+</html>
